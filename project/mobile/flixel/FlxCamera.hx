@@ -227,6 +227,7 @@ class FlxCamera extends FlxBasic
 	{
 		baseX = value;
 		updateFlashSpritePosition();
+		updateScrollRect();
 		return value;
 	}
 
@@ -234,6 +235,7 @@ class FlxCamera extends FlxBasic
 	{
 		baseY = value;
 		updateFlashSpritePosition();
+		updateScrollRect();
 		return value;
 	}
 
@@ -995,7 +997,7 @@ class FlxCamera extends FlxBasic
 		if (!(_sinScrollAngle == 0 && _sinScrollAngle == 1))
 			__angleMatrix.rotateWithTrig(_cosScrollAngle, _sinScrollAngle);
 		__angleMatrix.translate(width * 0.5, height * 0.5);
-		__angleMatrix.translate(x, y);
+		__angleMatrix.translate(x + baseX, y + baseY);
 		__angleMatrix.scale(FlxG.scaleMode.scale.x, FlxG.scaleMode.scale.y);
 		return __angleMatrix;
 	}
@@ -1121,10 +1123,13 @@ class FlxCamera extends FlxBasic
 
 		if (rect != null)
 		{
+			var extraX:Float = baseX * FlxG.scaleMode.scale.x;
+			var extraY:Float = baseY * FlxG.scaleMode.scale.y;
+
 			rect.x = rect.y = 0;
 
-			rect.width = width * initialZoom * FlxG.scaleMode.scale.x;
-			rect.height = height * initialZoom * FlxG.scaleMode.scale.y;
+			rect.width = width * initialZoom * FlxG.scaleMode.scale.x + extraX * 2;
+			rect.height = height * initialZoom * FlxG.scaleMode.scale.y + extraY * 2;
 
 			_scrollRect.scrollRect = rect;
 
@@ -1147,8 +1152,8 @@ class FlxCamera extends FlxBasic
 		{
 			if (canvas != null)
 			{
-				canvas.x = -0.5 * width * (scaleX - initialZoom) * FlxG.scaleMode.scale.x;
-				canvas.y = -0.5 * height * (scaleY - initialZoom) * FlxG.scaleMode.scale.y;
+				canvas.x = -0.5 * width * (scaleX - initialZoom) * FlxG.scaleMode.scale.x + baseX * FlxG.scaleMode.scale.x;
+				canvas.y = -0.5 * height * (scaleY - initialZoom) * FlxG.scaleMode.scale.y + baseY * FlxG.scaleMode.scale.y;
 
 				canvas.scaleX = totalScaleX;
 				canvas.scaleY = totalScaleY;
@@ -1498,8 +1503,10 @@ class FlxCamera extends FlxBasic
 
 	public inline function containsPoint(point:FlxPoint, width:Float = 0, height:Float = 0):Bool
 	{
-		var contained = (point.x + width > viewMarginLeft) && (point.x < viewMarginRight)
-			&& (point.y + height > viewMarginTop) && (point.y < viewMarginBottom);
+		var extraX:Float = baseX / scaleX;
+		var extraY:Float = baseY / scaleY;
+		var contained = (point.x + width > viewMarginLeft - extraX) && (point.x < viewMarginRight + extraX)
+			&& (point.y + height > viewMarginTop - extraY) && (point.y < viewMarginBottom + extraY);
 		point.putWeak();
 		return contained;
 	}
@@ -1509,7 +1516,12 @@ class FlxCamera extends FlxBasic
 
 	public inline function containsRect(rect:FlxRect):Bool
 	{
-		return __get__bounds().overlaps(rect);
+		if (baseX == 0 && baseY == 0)
+			return __get__bounds().overlaps(rect);
+		var extraX:Float = baseX / scaleX;
+		var extraY:Float = baseY / scaleY;
+		__rotatedBounds.set(viewMarginLeft - extraX, viewMarginTop - extraY, viewWidth + extraX * 2, viewHeight + extraY * 2);
+		return __get__rotated__bounds().overlaps(rect);
 	}
 
 	function set_width(Value:Int):Int

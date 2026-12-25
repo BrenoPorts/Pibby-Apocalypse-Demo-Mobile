@@ -390,7 +390,9 @@ class PlayState extends MusicBeatState
 		return #if mobile FlxG.initialHeight #else FlxG.height #end;
 
 	#if mobile
-	static inline var OPPONENT_ARROWS_Y:Float = 190;
+	static inline var OPPONENT_ARROWS_Y:Float = 45;
+	static inline var TIME_BAR_MARGIN:Float = 18;
+	static inline var LOGO_MARGIN:Float = 20;
 	static inline var LOGO_OFFSET_Y:Float = 110;
 	static inline var IDLE_FILTER_LIMIT:Float = 0.002;
 
@@ -609,7 +611,7 @@ class PlayState extends MusicBeatState
 		}
 
 		#if mobile
-		cnlogo.x += ScreenUtil.sideOffset * 2;
+		cnlogo.x = FlxG.width - cnlogo.width - LOGO_MARGIN;
 		if(ClientPrefs.downScroll) cnlogo.y += LOGO_OFFSET_Y;
 		else cnlogo.y += ScreenUtil.verticalOffset * 2;
 		#end
@@ -930,6 +932,13 @@ class PlayState extends MusicBeatState
 		timeBarBG = new AttachedSprite('timeBar');
 		timeBarBG.x = timeTxt.x;
 		timeBarBG.y = timeTxt.y + (timeTxt.height / 4);
+		#if mobile
+		if(ClientPrefs.downScroll) {
+			var shift:Float = hudHeight + camHUD.baseY - TIME_BAR_MARGIN - timeBarBG.height - timeBarBG.y;
+			timeBarBG.y += shift;
+			timeTxt.y += shift;
+		}
+		#end
 		timeBarBG.scrollFactor.set();
 		timeBarBG.alpha = 0;
 		timeBarBG.visible = showTime;
@@ -2295,8 +2304,8 @@ class PlayState extends MusicBeatState
 		{
 			strum.scale.scale(miniScale);
 			strum.updateHitbox();
-			strum.x = Hitbox.OPPONENT_X_OFFSET + Note.swagWidth * miniScale * i;
-			strum.y = OPPONENT_ARROWS_Y - strum.height / 2;
+			strum.x = Hitbox.OPPONENT_X_OFFSET - camHUD.baseX + Note.swagWidth * miniScale * i;
+			strum.y = OPPONENT_ARROWS_Y - camHUD.baseY - strum.height / 2;
 			strum.playAnim('static', true);
 		}
 	}
