@@ -19,6 +19,7 @@ class CustomFadeTransition extends MusicBeatSubstate {
 	private var leTween:FlxTween = null;
 	public static var nextCamera:FlxCamera;
 	var isTransIn:Bool = false;
+	var finished:Bool = false;
 	var transBlack:FlxSprite;
 	var transGradient:FlxSprite;
 
@@ -52,9 +53,7 @@ class CustomFadeTransition extends MusicBeatSubstate {
 			transBlack.y = transGradient.y - transBlack.height + 50;
 			leTween = FlxTween.tween(transGradient, {y: transGradient.height + 50}, duration, {
 				onComplete: function(twn:FlxTween) {
-					if(finishCallback != null) {
-						finishCallback();
-					}
+					finish();
 				},
 			ease: FlxEase.linear});
 		}
@@ -82,9 +81,18 @@ class CustomFadeTransition extends MusicBeatSubstate {
 
 	override function destroy() {
 		if(leTween != null) {
-			finishCallback();
+			finish();
 			leTween.cancel();
+			leTween = null;
 		}
 		super.destroy();
+	}
+
+	function finish() {
+		if(finished) return;
+		finished = true;
+		var callback = finishCallback;
+		finishCallback = null;
+		if(callback != null) callback();
 	}
 }

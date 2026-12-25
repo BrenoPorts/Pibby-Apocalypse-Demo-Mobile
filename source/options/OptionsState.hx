@@ -30,7 +30,7 @@ using StringTools;
 
 class OptionsState extends MusicBeatState
 {
-	var options:Array<String> = ['Pibby Apocalypse', 'Note Colors', 'Controls', 'Adjust Delay and Combo', 'Graphics', 'Visuals and UI', 'Gameplay'];
+	var options:Array<String> = #if mobile ['Pibby Apocalypse', 'Mobile Options', 'Note Colors', 'Graphics', 'Visuals and UI', 'Gameplay'] #else ['Pibby Apocalypse', 'Note Colors', 'Controls', 'Adjust Delay and Combo', 'Graphics', 'Visuals and UI', 'Gameplay'] #end;
 	private var grpOptions:FlxTypedGroup<Alphabet>;
 	private static var curSelected:Int = 0;
 	public static var menuBG:FlxSprite;
@@ -39,6 +39,10 @@ class OptionsState extends MusicBeatState
 		switch(label) {
             case 'Pibby Apocalypse':
 				openSubState(new options.PibbyOptionsSubState());
+			#if mobile
+			case 'Mobile Options':
+				openSubState(new options.MobileOptionsSubState());
+			#end
 			case 'Note Colors':
 				openSubState(new options.NotesSubState());
 			case 'Controls':
@@ -90,15 +94,33 @@ class OptionsState extends MusicBeatState
 		ClientPrefs.saveSettings();
 
 		super.create();
+
+		#if mobile
+		addMenuControls();
+		#end
 	}
 
+	#if mobile
+	override function openSubState(subState:FlxSubState) {
+		if (backButton != null) backButton.visible = false;
+		super.openSubState(subState);
+	}
+	#end
+
 	override function closeSubState() {
+		#if mobile
+		if (backButton != null) backButton.visible = true;
+		#end
 		super.closeSubState();
 		ClientPrefs.saveSettings();
 	}
 
 	override function update(elapsed:Float) {
 		super.update(elapsed);
+
+		#if mobile
+		MobileControls.handleList(this, cast grpOptions.members, curSelected, change -> changeSelection(change));
+		#end
 
 		if (controls.UI_UP_P) {
 			changeSelection(-1);

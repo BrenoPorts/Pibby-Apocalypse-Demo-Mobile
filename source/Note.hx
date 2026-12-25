@@ -6,7 +6,9 @@ import flixel.graphics.frames.FlxAtlasFrames;
 import flixel.math.FlxMath;
 import flixel.util.FlxColor;
 import flash.display.BitmapData;
+#if !mobile
 import editors.ChartingState;
+#end
 
 using StringTools;
 
@@ -19,6 +21,27 @@ typedef EventNote = {
 
 class Note extends FlxSprite
 {
+	public static var noteTypeList:Array<String> =
+	[
+		'',
+		'Alt Animation',
+		'Hey!',
+		'Hurt Note',
+		'GF Sing',
+		'No Animation',
+		'Change Strum Line',
+		'Glitch Note',
+		'Dodge Note',
+		'Attack Note',
+		'Second Char Sing',
+		'Both Char Sing',
+		'Second Char Glitch',
+		'Both Char Glitch',
+		'Sword',
+		'Glitch',
+		'GlitchAltSing'
+	];
+
 	public var extraData:Map<String,Dynamic> = [];
 
 	public var row:Int = 0;
@@ -211,7 +234,9 @@ class Note extends FlxSprite
 	{
 		super();
 
-		clipRectIgnoreScale = true; // fixes holds
+		#if !mobile
+		clipRectIgnoreScale = true;
+		#end
         
 		if (prevNote == null)
 			prevNote = this;
@@ -361,10 +386,12 @@ class Note extends FlxSprite
 		if(animName != null)
 			animation.play(animName, true);
 
+		#if !mobile
 		if(inEditor) {
 			setGraphicSize(ChartingState.GRID_SIZE, ChartingState.GRID_SIZE);
 			updateHitbox();
 		}
+		#end
 	}
 
 	function loadNoteAnims() {

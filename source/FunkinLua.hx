@@ -39,8 +39,8 @@ import flixel.addons.display.FlxRuntimeShader;
 #end
 
 #if sys
-import sys.FileSystem;
-import sys.io.File;
+import #if mobile mobile.io.FileSystem #else sys.FileSystem #end;
+import #if mobile mobile.io.File #else sys.io.File #end;
 #end
 
 import Type.ValueType;
@@ -2898,6 +2898,7 @@ class FunkinLua {
 			return true;
 		}
 
+		#if MODS_ALLOWED
 		var foldersToCheck:Array<String> = [Paths.mods('shaders/')];
 		if(Paths.currentModDirectory != null && Paths.currentModDirectory.length > 0)
 			foldersToCheck.insert(0, Paths.mods(Paths.currentModDirectory + '/shaders/'));
@@ -2934,6 +2935,7 @@ class FunkinLua {
 				}
 			}
 		}
+		#end
 		luaTrace('Missing shader $name .frag AND .vert files!', false, false, FlxColor.RED);
 		#else
 		luaTrace('This platform doesn\'t support Runtime Shaders!', false, false, FlxColor.RED);

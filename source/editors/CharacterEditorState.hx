@@ -35,7 +35,7 @@ import lime.system.Clipboard;
 import flixel.animation.FlxAnimation;
 
 #if MODS_ALLOWED
-import sys.FileSystem;
+import #if mobile mobile.io.FileSystem #else sys.FileSystem #end;
 #end
 
 using StringTools;

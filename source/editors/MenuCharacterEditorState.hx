@@ -27,7 +27,7 @@ import openfl.events.IOErrorEvent;
 import flash.net.FileFilter;
 import haxe.Json;
 #if sys
-import sys.io.File;
+import #if mobile mobile.io.File #else sys.io.File #end;
 #end
 
 using StringTools;

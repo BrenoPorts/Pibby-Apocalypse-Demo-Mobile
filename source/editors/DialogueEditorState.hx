@@ -29,7 +29,7 @@ import DialogueBoxPsych;
 import lime.system.Clipboard;
 import Alphabet;
 #if sys
-import sys.io.File;
+import #if mobile mobile.io.File #else sys.io.File #end;
 #end
 
 using StringTools;

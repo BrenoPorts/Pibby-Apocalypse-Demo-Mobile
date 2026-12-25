@@ -7,8 +7,31 @@ import flixel.graphics.FlxGraphic;
 import Controls;
 
 class ClientPrefs {
+	#if mobile
+	public static var touchArrows:Bool = false;
+	public static var savedDownScroll:Bool = false;
+	public static var savedMiddleScroll:Bool = false;
+	public static var downScroll(get, set):Bool;
+	public static var middleScroll(get, set):Bool;
+
+	static function get_downScroll():Bool
+		return touchArrows || savedDownScroll;
+
+	static function set_downScroll(value:Bool):Bool
+		return savedDownScroll = value;
+
+	static function get_middleScroll():Bool
+		return !touchArrows && savedMiddleScroll;
+
+	static function set_middleScroll(value:Bool):Bool
+		return savedMiddleScroll = value;
+
+	public static var hapticsMode:String = 'All';
+	public static var hapticsIntensity:Float = 1;
+	#else
 	public static var downScroll:Bool = false;
 	public static var middleScroll:Bool = false;
+	#end
 	public static var opponentStrums:Bool = true;
 	public static var showFPS:Bool = true;
 	public static var flashing:Bool = true;
@@ -37,7 +60,7 @@ class ClientPrefs {
 	public static var pauseMusic:String = 'Tea Time';
 	public static var checkForUpdates:Bool = true;
 	public static var comboStacking = true;
-    public static var useGPUCaching:Bool = false;
+    public static var useGPUCaching:Bool = #if mobile true #else false #end;
 	public static var widescreen:Bool = false;
 	public static var autopause:Bool = true;
 
@@ -105,8 +128,15 @@ class ClientPrefs {
 		FlxG.save.data.autopause = autopause;
 		FlxG.autoPause = FlxG.save.data.autopause;
 
+		#if mobile
+		FlxG.save.data.downScroll = savedDownScroll;
+		FlxG.save.data.middleScroll = savedMiddleScroll;
+		FlxG.save.data.hapticsMode = hapticsMode;
+		FlxG.save.data.hapticsIntensity = hapticsIntensity;
+		#else
 		FlxG.save.data.downScroll = downScroll;
 		FlxG.save.data.middleScroll = middleScroll;
+		#end
 		FlxG.save.data.opponentStrums = opponentStrums;
 		FlxG.save.data.showFPS = showFPS;
 		FlxG.save.data.flashing = flashing;
@@ -157,6 +187,14 @@ class ClientPrefs {
 	}
 
 	public static function loadPrefs() {
+		#if mobile
+		if(FlxG.save.data.hapticsMode != null) {
+			hapticsMode = FlxG.save.data.hapticsMode;
+		}
+		if(FlxG.save.data.hapticsIntensity != null) {
+			hapticsIntensity = FlxG.save.data.hapticsIntensity;
+		}
+		#end
 		if(FlxG.save.data.autopause != null) {
 			autopause = FlxG.save.data.autopause;
 		}

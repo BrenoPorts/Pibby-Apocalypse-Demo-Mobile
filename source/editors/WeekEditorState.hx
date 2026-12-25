@@ -28,8 +28,8 @@ import flash.net.FileFilter;
 import lime.system.Clipboard;
 import haxe.Json;
 #if sys
-import sys.io.File;
-import sys.FileSystem;
+import #if mobile mobile.io.File #else sys.io.File #end;
+import #if mobile mobile.io.FileSystem #else sys.FileSystem #end;
 #end
 import WeekData;
 

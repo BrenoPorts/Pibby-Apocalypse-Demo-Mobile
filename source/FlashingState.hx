@@ -20,13 +20,16 @@ class FlashingState extends MusicBeatState
 	{
 		super.create();
 
-		var bg:FlxSprite = new FlxSprite().makeGraphic(FlxG.width, FlxG.height, FlxColor.BLACK);
+		var bg:FlxSprite = new FlxSprite().makeSolid(FlxG.width, FlxG.height, FlxColor.BLACK);
 		add(bg);
 
 		warnText = new FlxText(0, 0, FlxG.width,
 			"",
 			32);
 		warnText.setFormat("VCR OSD Mono", 32, FlxColor.WHITE, CENTER);
+		#if mobile
+		warnText.text = "WARNING\n\nThis mod has flashing lights that can trigger seizures\nin people with photosensitive epilepsy.\n\nTap the LEFT side to turn flashing lights OFF\nTap the RIGHT side to keep them ON";
+		#end
 		warnText.screenCenter(Y);
 		add(warnText);
 	}
@@ -35,6 +38,13 @@ class FlashingState extends MusicBeatState
 	{
 		if(!leftState) {
 			var back:Bool = controls.BACK;
+			#if mobile
+			var point:flixel.math.FlxPoint = TouchUtil.tapPosition();
+			if (point != null) {
+				MobileInput.inject(point.x < FlxG.width / 2 ? "accept" : "back");
+				point.put();
+			}
+			#end
 			if (controls.ACCEPT || back) {
 				leftState = true;
 				FlxTransitionableState.skipNextTransIn = true;
@@ -49,6 +59,9 @@ class FlashingState extends MusicBeatState
 						});
 					});
 				} else {
+					#if mobile
+					ClientPrefs.saveSettings();
+					#end
 					FlxG.sound.play(Paths.sound('cancelMenu'));
 					FlxTween.tween(warnText, {alpha: 0}, 1, {
 						onComplete: function (twn:FlxTween) {

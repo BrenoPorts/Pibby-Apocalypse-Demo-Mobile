@@ -1,8 +1,8 @@
 import flixel.math.FlxPoint;
 import flixel.addons.display.FlxRuntimeShader;
 #if sys
-import sys.FileSystem;
-import sys.io.File;
+import #if mobile mobile.io.FileSystem #else sys.FileSystem #end;
+import #if mobile mobile.io.File #else sys.io.File #end;
 #end
 import haxe.ds.StringMap;
 import haxe.Exception;
@@ -50,8 +50,8 @@ class ScriptManager {
 
 			try
 			{
-				runtime = new FlxRuntimeShader(fragFile == null ? null : Paths.getContent(Paths.modsShaderFragment(fragFile)),
-					vertFile == null ? null : Paths.getContent(Paths.modsShaderVertex(vertFile)));
+				runtime = new FlxRuntimeShader(fragFile == null ? null : Paths.getContent(#if MODS_ALLOWED Paths.modsShaderFragment #else Paths.shaderFragment #end(fragFile)),
+					vertFile == null ? null : Paths.getContent(#if MODS_ALLOWED Paths.modsShaderVertex #else Paths.shaderVertex #end(vertFile)));
 			}
 			catch (e:Dynamic)
 			{

@@ -14,9 +14,9 @@ import flixel.graphics.FlxGraphic;
 import flixel.graphics.frames.FlxFramesCollection;
 import flixel.graphics.frames.FlxFrame;
 import flixel.util.FlxColor;
-#if desktop
-import sys.FileSystem;
-import sys.io.File;
+#if sys
+import #if mobile mobile.io.FileSystem #else sys.FileSystem #end;
+import #if mobile mobile.io.File #else sys.io.File #end;
 #else
 import js.html.FileSystem;
 import js.html.File;

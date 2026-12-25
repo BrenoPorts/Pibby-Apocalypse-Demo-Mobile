@@ -6,7 +6,7 @@ enum abstract RuntimeShaders(String) to String from String
     var distort = 
     "#pragma header
 
-    uniform float binaryIntensity = 1000.0;
+    uniform float binaryIntensity;
     uniform float negativity;
     
     void main(){
@@ -14,6 +14,7 @@ enum abstract RuntimeShaders(String) to String from String
         
         // get snapped position
         float psize = 0.04 * binaryIntensity;
+        if (abs(psize) < 0.00001) psize = 0.00001;
         float psq = 1.0 / psize;
     
         float px = floor(uv.x * psq + 0.5) * psize;
@@ -21,9 +22,10 @@ enum abstract RuntimeShaders(String) to String from String
         
         vec4 colSnap = texture2D(bitmap, vec2(px, py));
         
-        float lum = pow(1.0 - (colSnap.r + colSnap.g + colSnap.b) / 3.0, binaryIntensity);
+        float lum = pow(max(1.0 - (colSnap.r + colSnap.g + colSnap.b) / 3.0, 0.0001), binaryIntensity);
         
         float qsize = psize * lum;
+        if (abs(qsize) < 0.00001) qsize = 0.00001;
         float qsq = 1.0 / qsize;
     
         float qx = floor(uv.x * qsq + 0.5) * qsize;
@@ -41,9 +43,8 @@ enum abstract RuntimeShaders(String) to String from String
     var glowy = "
     //SHADERTOY PORT FIX
     #pragma header
-    vec2 uv = openfl_TextureCoordv.xy;
-    vec2 fragCoord = openfl_TextureCoordv*openfl_TextureSize;
-    vec2 iResolution = openfl_TextureSize;
+    #define fragCoord (openfl_TextureCoordv*openfl_TextureSize)
+    #define iResolution openfl_TextureSize
     uniform float iTime;
     uniform float Size;
     #define iChannel0 bitmap
@@ -106,7 +107,8 @@ enum abstract RuntimeShaders(String) to String from String
     void main() {
         vec2 uv = openfl_TextureCoordv; //openfl_TextureCoordv.xy*2. / openfl_TextureSize.xy-vec2(1.);
         
-        vec2 trueAberration = aberration * pow((uv - 0.5), vec2(3.0, 3.0));
+        vec2 center = uv - 0.5;
+        vec2 trueAberration = aberration * center * center * center;
         // vec4 texColor = tex2D(bitmap, uv_prj.st);
         gl_FragColor = vec4(
             texture2D(bitmap, uv + trueAberration).r, 
@@ -119,7 +121,7 @@ enum abstract RuntimeShaders(String) to String from String
     var monitor = "
     #pragma header
 
-    float zoom = 1;
+    const float zoom = 1.0;
     void main()
     {
         vec2 uv = openfl_TextureCoordv;
@@ -147,9 +149,8 @@ enum abstract RuntimeShaders(String) to String from String
     var dayybloomshader = "
     #pragma header
 
-    vec2 uv = openfl_TextureCoordv.xy;
-    vec2 fragCoord = openfl_TextureCoordv*openfl_TextureSize;
-    vec2 iResolution = openfl_TextureSize;
+    #define fragCoord (openfl_TextureCoordv*openfl_TextureSize)
+    #define iResolution openfl_TextureSize
     uniform float iTime;
     #define iChannel0 bitmap
     #define iChannel1 bitmap
@@ -161,24 +162,26 @@ enum abstract RuntimeShaders(String) to String from String
     uniform float uTime;
     uniform vec4 iMouse;
 
-    const float amount = 1;
-
-    float dim = 2;
-    float Directions = 17.0;
-    float Quality = 20.0; 
-    float Size = 22.0; 
-    vec2 Radius = Size/openfl_TextureSize.xy;
+    const float dim = 2.0;
+    #ifdef GL_ES
+    const float Directions = 8.0;
+    const float Quality = 4.0;
+    #else
+    const float Directions = 17.0;
+    const float Quality = 20.0;
+    #endif
+    const float Size = 22.0;
+    const float Pi = 6.28318530718;
 
     void mainImage()
     { 
         vec2 uv = openfl_TextureCoordv.xy ;
 
-    float Pi = 6.28318530718; // Pi*2
         
     vec4 Color = texture2D( bitmap, uv);
     
-    for( float d=0.0; d<Pi; d+=Pi/Directions){
-    for(float i=1.0/Quality; i<=1.0; i+=1.0/Quality){
+    for (float d = 0.0; d < Pi - 0.001; d += Pi / Directions) {
+    for (float i = 1.0 / Quality; i <= 1.001; i += 1.0 / Quality) {
     float ex = (cos(d)*Size*i)/openfl_TextureSize.x;
     float why = (sin(d)*Size*i)/openfl_TextureSize.y;
 
@@ -186,7 +189,7 @@ enum abstract RuntimeShaders(String) to String from String
         }
     }
         
-    Color /= (dim * Quality) * Directions - 15.0;
+    Color *= 0.5128 / (Directions * Quality + 1.0);
     vec4 bloom =  (flixel_texture2D( bitmap, uv)/ dim)+Color;
 
     gl_FragColor = bloom;
@@ -232,9 +235,8 @@ enum abstract RuntimeShaders(String) to String from String
 
     var fwGlitch = "
     #pragma header
-    vec2 uv = openfl_TextureCoordv.xy;
-    vec2 fragCoord = openfl_TextureCoordv*openfl_TextureSize;
-    vec2 iResolution = openfl_TextureSize;
+    #define fragCoord (openfl_TextureCoordv*openfl_TextureSize)
+    #define iResolution openfl_TextureSize
     uniform float iTime;
     #define iChannel0 bitmap
     #define texture flixel_texture2D
@@ -269,12 +271,12 @@ enum abstract RuntimeShaders(String) to String from String
         float val = 0.0;
         float amp = 0.5;
         
-        while(count != 0)
+        for (int i = 0; i < 6; i++)
         {
+            if (i >= count) break;
             val += amp * noise(uv, blockiness);
             amp *= 0.5;
             uv *= complexity;    
-            count--;
         }
         
         return val;
@@ -317,9 +319,8 @@ enum abstract RuntimeShaders(String) to String from String
 
     var file = "
     #pragma header
-    vec2 uv = openfl_TextureCoordv.xy;
-    vec2 fragCoord = openfl_TextureCoordv*openfl_TextureSize;
-    vec2 iResolution = openfl_TextureSize;
+    #define fragCoord (openfl_TextureCoordv*openfl_TextureSize)
+    #define iResolution openfl_TextureSize
     uniform float iTime;
     #define iChannel0 bitmap
     #define iChannel1 bitmap
@@ -364,7 +365,7 @@ enum abstract RuntimeShaders(String) to String from String
         float vShift = 0.4*onOff(2.,3.,.9)*(sin(iTime)*sin(iTime*20.) + 
                                             (0.5 + 0.1*sin(iTime*200.)*cos(iTime)));
         look.y = mod(look.y + vShift, 1.);
-        vec3 video = vec3(texture2D(iChannel0,look));
+        vec3 video = texture2D(iChannel0, look).rgb;
         return video;
     }
 
@@ -378,7 +379,6 @@ enum abstract RuntimeShaders(String) to String from String
 
     void main()
     {
-    vec2 fragCoord = openfl_TextureCoordv * iResolution;
         vec2 uv = fragCoord.xy / iResolution.xy;
         uv = screenDistort(uv);
         vec3 video = getVideo(uv);
@@ -396,20 +396,20 @@ enum abstract RuntimeShaders(String) to String from String
 
     var pixel = 
     "#pragma header
-	vec2 uv = openfl_TextureCoordv.xy;
-	vec2 fragCoord = openfl_TextureCoordv*openfl_TextureSize;
-	vec2 iResolution = openfl_TextureSize;
+	#define fragCoord (openfl_TextureCoordv*openfl_TextureSize)
+	#define iResolution openfl_TextureSize
 	uniform float iTime;
 	#define iChannel0 bitmap
 	#define texture flixel_texture2D
 	#define fragColor gl_FragColor
 	#define mainImage main
 
-	uniform float size = 5.0;
+	uniform float size;
 
 	void mainImage() {
 		vec2 coordinates = fragCoord.xy/iResolution.xy;
-		vec2 pixelSize = vec2(size/iResolution.x, size/iResolution.y);
+		float blockSize = size > 0.0 ? size : 5.0;
+		vec2 pixelSize = vec2(blockSize) / iResolution;
 		vec2 position = floor(coordinates/pixelSize)*pixelSize;
 		vec4 finalColor = texture(iChannel0, position);
 		fragColor = finalColor;

@@ -23,6 +23,41 @@ class MusicBeatSubstate extends FlxSubState
 	private var curDecBeat:Float = 0;
 	private var controls(get, never):Controls;
 
+	#if mobile
+	public var mobileCamera:flixel.FlxCamera;
+	public var backButton:mobile.MobileButton;
+
+	public function addMobileCamera():flixel.FlxCamera
+	{
+		if (mobileCamera == null)
+			mobileCamera = MobileControls.createCamera();
+		return mobileCamera;
+	}
+
+	public function addBackButton():mobile.MobileButton
+	{
+		if (backButton != null)
+			return backButton;
+		backButton = MobileControls.createBackButton(this, addMobileCamera());
+		add(backButton);
+		return backButton;
+	}
+
+	public function addMenuControls():Void
+	{
+		MobileInput.addSwipeState(this);
+		addBackButton();
+	}
+
+	override function destroy():Void
+	{
+		MobileInput.removeSwipeState(this);
+		MobileControls.destroyCamera(mobileCamera);
+		mobileCamera = null;
+		super.destroy();
+	}
+	#end
+
 	inline function get_controls():Controls
 		return PlayerSettings.player1.controls;
 

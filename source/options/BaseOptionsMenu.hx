@@ -125,7 +125,29 @@ class BaseOptionsMenu extends MusicBeatSubstate
 
 		changeSelection();
 		reloadCheckboxes();
+
+		#if mobile
+		ScreenUtil.adaptMembers(members);
+		addMenuControls();
+		#end
 	}
+
+	#if mobile
+	function handleTouch():Void
+	{
+		var index:Int = MobileControls.tappedOwnerIndex(this, cast grpOptions.members);
+		if (index == -1)
+			return;
+		var wasSelected:Bool = index == curSelected;
+		if (!wasSelected)
+			changeSelection(index - curSelected);
+		Haptics.select();
+		if (curOption.type == 'bool')
+			MobileInput.inject('accept');
+		else if (wasSelected)
+			MobileInput.inject('ui_right');
+	}
+	#end
 
 	public function addOption(option:Option) {
 		if(optionsArray == null || optionsArray.length < 1) optionsArray = [];
@@ -137,6 +159,10 @@ class BaseOptionsMenu extends MusicBeatSubstate
 	var holdValue:Float = 0;
 	override function update(elapsed:Float)
 	{
+		#if mobile
+		handleTouch();
+		#end
+
 		if (controls.UI_UP_P)
 		{
 			changeSelection(-1);

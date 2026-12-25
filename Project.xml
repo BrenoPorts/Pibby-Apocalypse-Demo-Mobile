@@ -3,6 +3,7 @@
 	<!-- _________________________ Application Settings _________________________ -->
 
 	<app title="Pibby: Apocalypse" file="Pibby Apocalypse" packageName="com.shadowmario.psychengine" package="com.shadowmario.psychengine" main="Main" version="0.2.8" company="DayyBloom" />
+	<app title="FNF: Pibby Apocalypse" file="PibbyApocalypse" packageName="com.pibbyapocalypse.breno" package="com.pibbyapocalypse.breno" version="0.7.1" if="mobile" />
 
 	<!--Switch Export with Unique ApplicationID and Icon-->
 	<set name="APP_ID" value="0x0100f6c013bbc000" />
@@ -30,7 +31,16 @@
 	<window if="desktop" orientation="landscape" fullscreen="false" resizable="true" vsync="false"/>
 
 	<!--Mobile-specific-->
-	<window if="mobile" orientation="landscape" fullscreen="true" width="0" height="0" resizable="false"/>
+	<window if="mobile" orientation="landscape" fullscreen="true" width="0" height="0" resizable="false" allow-shaders="true" require-shaders="true" />
+
+	<section if="android">
+		<architecture name="arm64" />
+		<architecture exclude="armv7" />
+		<architecture exclude="x86" />
+		<config:android permission="android.permission.VIBRATE" />
+	</section>
+
+	<config:ios deployment="16.0" non-exempt-encryption="false" if="ios" />
 
 	<!--Switch-specific-->
 	<window if="switch" orientation="landscape" fullscreen="true" width="0" height="0" resizable="true" />
@@ -42,11 +52,13 @@
 	<set name="BUILD_DIR" value="export/32bit" if="32bits" />
 
 	<classpath name="source" />
+	<classpath name="project/mobile" if="mobile" />
+	<classpath name="project/desktop" unless="mobile" />
 	
 	<!-- PSYCH ENGINE CUSTOMIZATION -->
 	<define name="MODS_ALLOWED" if="desktop" />
 	<define name="LUA_ALLOWED" if="desktop" />
-	<define name="VIDEOS_ALLOWED" if="web || windows" unless="32bits"/>
+	<define name="VIDEOS_ALLOWED" if="web || windows || mobile" unless="32bits"/>
 	<define name="PSYCH_WATERMARKS"/> <!-- DELETE THIS TO REMOVE WATERMARKS/DEV NAMES ON TITLE SCREEN -->
 	<define name="CRASH_HANDLER" if="desktop release" />
 
@@ -61,7 +73,7 @@
 	<define name="CHECK_FOR_UPDATES" if="desktop officialBuild"/>
 
 	<!-- DISABLE THIS WHEN THE MOD COMES OUT -->
-	<define name="CAN_CHEAT"/>
+	<define name="CAN_CHEAT" unless="mobile"/>
 
 	<!-- <define name="PRELOAD_ALL" /> -->
 	<define name="PRELOAD_ALL" unless="web" />
@@ -90,8 +102,8 @@
 	<!-- <template path='mods' /> -->
 	
 	<!-- assets path="CHANGELOG.md" rename='changelog.txt' -->
-	<assets path="hero.txt" rename='NO HERO REMIX CAN BE ACCESSED.txt' />
-	<assets path="README.txt" rename='README.txt' />
+	<assets path="hero.txt" rename='NO HERO REMIX CAN BE ACCESSED.txt' unless="mobile" />
+	<assets path="README.txt" rename='README.txt' unless="mobile" />
 
 	<!-- NOTE FOR FUTURE SELF SINCE FONTS ARE ALWAYS FUCKY 
 		TO FIX ONE OF THEM, I CONVERTED IT TO OTF. DUNNO IF YOU NEED TO
@@ -101,18 +113,22 @@
 	<assets path="assets/fonts" embed='true'/>
 	<!-- _______________________________ Libraries ______________________________ -->
 
-	<haxelib name="flixel" version="5.2.2" />
+	<haxelib name="flixel" version="5.2.2" unless="mobile" />
+	<haxelib name="flixel" if="mobile" />
 	<haxedev set='webgl' />
 
 	<!--In case you want to use the addons package-->
-	<haxelib name="flixel-addons" version="3.0.2" /> <!--this version could be wrong but it works-->
+	<haxelib name="flixel-addons" version="3.0.2" unless="mobile" /> <!--this version could be wrong but it works-->
+	<haxelib name="flixel-addons" if="mobile" />
 	<haxelib name="hscript" />
 	<define name="hscriptPos" />
 
 	<!--In case you want to use the ui package-->
 	<haxelib name="flixel-ui" />
 	<haxelib name="linc_luajit" if="LUA_ALLOWED"/>
-	<haxelib name="hxCodec" if="VIDEOS_ALLOWED" version="2.6.1" /> <!--this version could be wrong but it works-->
+	<haxelib name="hxCodec" if="VIDEOS_ALLOWED" unless="mobile" version="2.6.1" /> <!--this version could be wrong but it works-->
+	<haxelib name="hxvlc" if="VIDEOS_ALLOWED mobile" />
+	<haxelib name="android-manager" if="android" />
 	<haxelib name="faxe" if='switch'/>
 	<!--<haxelib name="polymod"/> -->
 	<haxelib name="discord_rpc" if="desktop"/>
@@ -165,6 +181,18 @@
 	<!--Used for Izzy Engine's crash handler-->
 	<haxedef name="HXCPP_CHECK_POINTER" if="CRASH_HANDLER" />
 	<haxedef name="HXCPP_STACK_LINE" if="CRASH_HANDLER" />
+
+	<section if="mobile">
+		<haxedef name="HXCPP_CHECK_POINTER" />
+		<haxedef name="HXCPP_STACK_LINE" />
+		<haxedef name="HXCPP_STACK_TRACE" />
+		<haxedef name="HXVLC_NO_SHARE_DIRECTORY" />
+		<haxedef name="openfl-enable-handle-error" />
+		<haxedef name="no-deprecation-warnings" />
+		<haxedef name="message.reporting" value="pretty" />
+		<haxeflag name="--no-traces" unless="debug" />
+		<haxeflag name="-D" value="analyzer-optimize" unless="debug" />
+	</section>
 
 	<!-- _________________________________ Custom _______________________________ -->
 

@@ -68,7 +68,7 @@ class PauseSubState extends MusicBeatSubstate
 
 		FlxG.sound.list.add(pauseMusic);
 
-		var bg:FlxSprite = new FlxSprite().makeGraphic(FlxG.width, FlxG.height, FlxColor.BLACK);
+		var bg:FlxSprite = new FlxSprite().makeSolid(FlxG.width, FlxG.height, FlxColor.BLACK);
 		bg.alpha = 0;
 		bg.scrollFactor.set();
 		add(bg);
@@ -119,7 +119,10 @@ class PauseSubState extends MusicBeatSubstate
 		add(grpMenuShit);
 
 		regenMenu();
-		cameras = [FlxG.cameras.list[FlxG.cameras.list.length - 1]];
+		cameras = [#if mobile PlayState.instance.camCard #else FlxG.cameras.list[FlxG.cameras.list.length - 1] #end];
+		#if mobile
+		MobileInput.addSwipeState(this);
+		#end
 	}
 
 	var holdTime:Float = 0;
@@ -132,6 +135,10 @@ class PauseSubState extends MusicBeatSubstate
 
 		super.update(elapsed);
 		updateSkipTextStuff();
+
+		#if mobile
+		MobileControls.handleList(this, cast grpMenuShit.members, curSelected, change -> changeSelection(change));
+		#end
 
 		var upP = controls.UI_UP_P;
 		var downP = controls.UI_DOWN_P;

@@ -90,10 +90,18 @@ class NotesSubState extends MusicBeatSubstate
 		add(hsbText);
 
 		changeSelection();
+
+		#if mobile
+		ScreenUtil.adaptMembers(members);
+		addMenuControls();
+		#end
 	}
 
 	var changingNote:Bool = false;
 	override function update(elapsed:Float) {
+		#if mobile
+		MobileControls.handleTap(this);
+		#end
 		if(changingNote) {
 			if(holdTime < 0.5) {
 				if(controls.UI_LEFT_P) {

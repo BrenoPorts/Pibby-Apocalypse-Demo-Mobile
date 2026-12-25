@@ -4,7 +4,6 @@ import flixel.util.FlxTimer;
 #if desktop
 import Discord.DiscordClient;
 #end
-import editors.ChartingState;
 import flash.text.TextField;
 import flixel.FlxG;
 import flixel.FlxSprite;
@@ -27,7 +26,7 @@ import flixel.addons.display.FlxRuntimeShader;
 import openfl.filters.ShaderFilter;
 #end
 #if MODS_ALLOWED
-import sys.FileSystem;
+import #if mobile mobile.io.FileSystem #else sys.FileSystem #end;
 #end
 
 using StringTools;
@@ -98,6 +97,9 @@ class FreeplayState extends MusicBeatState
 	{
 		//Paths.clearStoredMemory();
 		//Paths.clearUnusedMemory();
+		#if mobile
+		Paths.freeMemory();
+		#end
 		
 		persistentUpdate = true;
 		PlayState.isStoryMode = false;
@@ -202,14 +204,14 @@ class FreeplayState extends MusicBeatState
 				arrowR.screenCenter();
 			}
 
-		songText = new FlxTypeText(image.x, image.y + 35, Std.int(FlxG.width * 1), "");
+		songText = new FlxTypeText(image.x, image.y + 35, Std.int(#if mobile FlxG.initialWidth #else FlxG.width #end * 1), "");
 		songText.antialiasing = ClientPrefs.globalAntialiasing;
 		songText.setFormat(Paths.font("mum.ttf"), 64, FlxColor.WHITE, CENTER);
 		if (!ClientPrefs.lowQuality) songText.blend = ADD;
 		if (ClientPrefs.shaders) songText.shader = bloomFNF;
 		add(songText);
 
-		artistText = new FlxTypeText(songText.x, songText.y + 80, Std.int(FlxG.width * 1), "");
+		artistText = new FlxTypeText(songText.x, songText.y + 80, Std.int(#if mobile FlxG.initialWidth #else FlxG.width #end * 1), "");
 		artistText.antialiasing = ClientPrefs.globalAntialiasing;
 		artistText.setFormat(Paths.font("type.ttf"), 36, FlxColor.WHITE, CENTER);
 		if (!ClientPrefs.lowQuality) artistText.blend = ADD;
@@ -332,6 +334,10 @@ class FreeplayState extends MusicBeatState
 		});
 
 		super.create();
+
+		#if mobile
+		addMenuControls();
+		#end
 	}
 
 	override function closeSubState() {
@@ -349,6 +355,26 @@ class FreeplayState extends MusicBeatState
 		var leWeek:WeekData = WeekData.weeksLoaded.get(name);
 		return (!leWeek.startUnlocked && leWeek.weekBefore.length > 0 && (!StoryMenuState.weekCompleted.exists(leWeek.weekBefore) || !StoryMenuState.weekCompleted.get(leWeek.weekBefore)));
 	}
+
+	#if mobile
+	static inline var ARROW_AREA:Float = 0.28;
+
+	function handleTouch():Void
+	{
+		if (MobileInput.topState() != this)
+			return;
+		var point:flixel.math.FlxPoint = TouchUtil.tapPosition();
+		if (point == null)
+			return;
+		if (point.x < FlxG.width * ARROW_AREA)
+			MobileInput.inject("ui_left");
+		else if (point.x > FlxG.width * (1 - ARROW_AREA))
+			MobileInput.inject("ui_right");
+		else
+			MobileInput.inject("accept");
+		point.put();
+	}
+	#end
 
 	var instPlaying:Int = -1;
 	public static var vocals:FlxSound = null;
@@ -399,6 +425,10 @@ class FreeplayState extends MusicBeatState
 
 		scoreText.text = 'PERSONAL BEST: ' + lerpScore + ' (' + ratingSplit.join('.') + '%)';
 		positionHighscore();
+
+		#if mobile
+		handleTouch();
+		#end
 
 		var leftP = controls.UI_LEFT_P;
 		var rightP = controls.UI_RIGHT_P;

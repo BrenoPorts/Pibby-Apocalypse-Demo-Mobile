@@ -11,7 +11,7 @@ import flixel.graphics.frames.FlxAtlasFrames;
 import flixel.FlxBasic;
 import flixel.tweens.FlxTween;
 import flixel.FlxG;
-import sys.io.File;
+import #if mobile mobile.io.File #else sys.io.File #end;
 import flixel.util.FlxColor;
 
 enum abstract AssetType(String) to String {

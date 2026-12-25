@@ -59,7 +59,7 @@ class GameOverSubstate extends MusicBeatSubstate
 		Conductor.songPosition = 0;
 
 		var blackness = new FlxSprite(-FlxG.width * FlxG.camera.zoom,
-			-FlxG.height * FlxG.camera.zoom).makeGraphic(FlxG.width * 3, FlxG.height * 4, FlxColor.BLACK);
+			-FlxG.height * FlxG.camera.zoom).makeSolid(FlxG.width * 3, FlxG.height * 4, FlxColor.BLACK);
 		blackness.scrollFactor.set();
 		add(blackness);
 
@@ -118,6 +118,10 @@ class GameOverSubstate extends MusicBeatSubstate
 		FlxG.camera.follow(camFollowPos, LOCKON, 1);
 
         FlxG.camera.snapToTarget();
+
+		#if mobile
+		addBackButton();
+		#end
 	}
 
 	var isFollowingAlready:Bool = false;
@@ -127,6 +131,10 @@ class GameOverSubstate extends MusicBeatSubstate
 
 		PlayState.instance.callOnLuas('onUpdate', [elapsed]);
 		FlxG.camera.zoom = defaultCamZoom;
+
+		#if mobile
+		MobileControls.handleTap(this);
+		#end
 
 		if (controls.ACCEPT && allowedtoContinue)
 		{

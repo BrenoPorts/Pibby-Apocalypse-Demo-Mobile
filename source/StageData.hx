@@ -7,8 +7,8 @@ import haxe.io.Encoding;
 import Song;
 import openfl.utils.Assets;
 #if sys
-import sys.io.File;
-import sys.FileSystem;
+import #if mobile mobile.io.File #else sys.io.File #end;
+import #if mobile mobile.io.FileSystem #else sys.FileSystem #end;
 #end
 
 using StringTools;

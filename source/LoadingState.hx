@@ -45,7 +45,7 @@ class LoadingState extends MusicBeatState
 	var loadBar:FlxSprite;
 	override function create()
 	{
-		var bg:FlxSprite = new FlxSprite(0, 0).makeGraphic(FlxG.width, FlxG.height, FlxColor.BLACK);
+		var bg:FlxSprite = new FlxSprite(0, 0).makeSolid(FlxG.width, FlxG.height, FlxColor.BLACK);
 		add(bg);
 		funkay = new FlxSprite(0, 0).loadGraphic(Paths.image('loading/loading1'));
 		funkay.setGraphicSize(FlxG.width, FlxG.height);

@@ -14,8 +14,8 @@ import haxe.Json;
 import haxe.format.JsonParser;
 import Alphabet;
 #if sys
-import sys.FileSystem;
-import sys.io.File;
+import #if mobile mobile.io.FileSystem #else sys.FileSystem #end;
+import #if mobile mobile.io.File #else sys.io.File #end;
 #end
 import openfl.utils.Assets;
 

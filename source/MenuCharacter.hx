@@ -3,8 +3,8 @@ package;
 import flixel.FlxSprite;
 import flixel.graphics.frames.FlxAtlasFrames;
 #if MODS_ALLOWED
-import sys.io.File;
-import sys.FileSystem;
+import #if mobile mobile.io.File #else sys.io.File #end;
+import #if mobile mobile.io.FileSystem #else sys.FileSystem #end;
 #end
 import openfl.utils.Assets;
 import haxe.Json;

@@ -27,7 +27,9 @@ import flixel.addons.display.FlxRuntimeShader;
 import openfl.filters.ShaderFilter;
 #end
 import Achievements;
+#if !mobile
 import editors.MasterEditorMenu;
+#end
 import flixel.input.keyboard.FlxKey;
 
 using StringTools;
@@ -62,11 +64,21 @@ class MainMenuState extends MusicBeatState
     var verTxt:FlxText;
 	var barTab : FlxSprite;
 
+	#if mobile
+	static inline var ICON_OFFSET_X:Float = 180;
+
+	var optionsButton:FlxSprite;
+	var discordButton:FlxSprite;
+	#end
+
     var URL:String = "https://pastebin.com/raw/HLtJfzAC";
     var MOTD:String;
 
 	override function create()
 	{
+		#if mobile
+		Paths.freeMemory();
+		#end
 		#if MODS_ALLOWED
 		Paths.pushGlobalMods();
 		#end
@@ -142,10 +154,13 @@ class MainMenuState extends MusicBeatState
 		options.alpha = 0.4;
 		options.scale.set(0.3, 0.3);
 		options.updateHitbox();
-		options.setPosition(FlxG.width - 97, FlxG.height - 63);
+		options.setPosition(FlxG.width - 97 #if mobile - ICON_OFFSET_X #end, FlxG.height - 63);
 		options.antialiasing = ClientPrefs.globalAntialiasing;
 		add(options);
 
+		#if mobile
+		optionsButton = options;
+		#else
 		FlxMouseEvent.add(options,
 			function(s : FlxSprite) { 
 				menuItems.forEach(function(spr:FlxSprite)
@@ -164,6 +179,7 @@ class MainMenuState extends MusicBeatState
 			 function( s : FlxSprite ) { FlxTween.tween(options, {alpha: 1}, 0.25, { ease: FlxEase.quadOut}); },
 			 function( s : FlxSprite ) { FlxTween.tween(options, {alpha: 0.4}, 0.25, { ease: FlxEase.quadOut}); }
 			 );
+		#end
 
 
 		var discord = new FlxSprite().loadGraphic(Paths.image('pibymenu/discord'));
@@ -174,12 +190,16 @@ class MainMenuState extends MusicBeatState
 		discord.antialiasing = ClientPrefs.globalAntialiasing;
 		add(discord);
 
+		#if mobile
+		discordButton = discord;
+		#else
 		FlxMouseEvent.add(discord,
 			function(s : FlxSprite) { Lib.getURL(new URLRequest('https://discord.gg/dtnpa')); },
 			null,
 			function( s : FlxSprite ) { FlxTween.tween(discord, {alpha: 1}, 0.25, { ease: FlxEase.quadOut}); },
 			function( s : FlxSprite ) { FlxTween.tween(discord, {alpha: 0.4}, 0.25, { ease: FlxEase.quadOut}); }
 		);
+		#end
 
 
 		aweTxt = new FlxText(0, FlxG.height - 35, 0, 'Now Playing: Menu Theme ${Main.funnyMenuMusic == 2 ? '(Alt)' : ''} - By ${Main.funnyMenuMusic == 2 ? 'Sodukoru' : 'GoddessAwe'} ♪', 8);
@@ -220,6 +240,10 @@ class MainMenuState extends MusicBeatState
 			//menuItem.setGraphicSize(Std.int(menuItem.width * 0.58));
 			menuItem.updateHitbox();
 			menuItem.x -= 125;
+			#if mobile
+			menuItem.x += ScreenUtil.sideOffset;
+			menuItem.y += ScreenUtil.verticalOffset;
+			#end
 		}
 
 		// NG.core.calls.event.logEvent('swag').send();
@@ -227,6 +251,10 @@ class MainMenuState extends MusicBeatState
 		changeItem();
 
 		super.create();
+
+		#if mobile
+		addMenuControls();
+		#end
 
         if(!FlxG.save.data.debugBuild) {
             FlxG.save.data.debugBuild=true;
@@ -270,20 +298,36 @@ class MainMenuState extends MusicBeatState
 
 		if (!selectedSomethin)
 		{
+			#if mobile
+			handleItemTouch();
+			if (TouchUtil.tapped(discordButton))
+				Lib.getURL(new URLRequest('https://discord.gg/dtnpa'));
+			else if (TouchUtil.tapped(optionsButton))
+			{
+				selectedSomethin = true;
+				FlxG.sound.play(Paths.sound('confirmMenu'));
+				MusicBeatState.switchState(new options.OptionsState());
+				super.update(elapsed);
+				return;
+			}
+			#end
+
+			#if !mobile
 			if (Main.debug) {
 			    if (FlxG.keys.anyJustPressed([SEVEN])) {
 				MusicBeatState.switchState(new MasterEditorMenu());
 			    }
 			}
+			#end
 	
 
-			if (FlxG.keys.anyJustPressed([LEFT, A]))
+			if (#if mobile controls.UI_LEFT_P #else FlxG.keys.anyJustPressed([LEFT, A]) #end)
 			{
 				FlxG.sound.play(Paths.sound('scrollMenu'));
 				changeItem(-1);
 			}
 
-			if (FlxG.keys.anyJustPressed([RIGHT, D]))
+			if (#if mobile controls.UI_RIGHT_P #else FlxG.keys.anyJustPressed([RIGHT, D]) #end)
 			{
 				FlxG.sound.play(Paths.sound('scrollMenu'));
 				changeItem(1);
@@ -342,6 +386,34 @@ class MainMenuState extends MusicBeatState
 
 		super.update(elapsed);
 	}
+
+	#if mobile
+	static inline var ITEM_BOTTOM:Float = 190;
+	static inline var ITEM_MARGIN:Float = 40;
+
+	function handleItemTouch():Void
+	{
+		if (MobileInput.topState() != this)
+			return;
+		var point:flixel.math.FlxPoint = TouchUtil.tapPosition();
+		if (point == null)
+			return;
+		for (i => item in menuItems.members)
+		{
+			if (point.x < item.x - ITEM_MARGIN || point.x > item.x + item.width + ITEM_MARGIN || point.y > item.y + ITEM_BOTTOM)
+				continue;
+			if (i == curSelected)
+				MobileInput.inject("accept");
+			else
+			{
+				FlxG.sound.play(Paths.sound('scrollMenu'));
+				changeItem(i - curSelected);
+			}
+			break;
+		}
+		point.put();
+	}
+	#end
 
 	function changeItem(huh:Int = 0)
 	{

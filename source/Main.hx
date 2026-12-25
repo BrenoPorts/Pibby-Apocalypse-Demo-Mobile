@@ -24,8 +24,8 @@ import openfl.events.UncaughtErrorEvent;
 import haxe.CallStack;
 import haxe.io.Path;
 import Discord.DiscordClient;
-import sys.FileSystem;
-import sys.io.File;
+import #if mobile mobile.io.FileSystem #else sys.FileSystem #end;
+import #if mobile mobile.io.File #else sys.io.File #end;
 import sys.io.Process;
 #end
 import openfl.system.System;
@@ -39,7 +39,7 @@ class Main extends Sprite
 	var sprite:FlxSprite;
 	var gameWidth:Int = 1280; // Width of the game in pixels (might be less / more in actual pixels depending on your zoom).
 	var gameHeight:Int = 720; // Height of the game in pixels (might be less / more in actual pixels depending on your zoom).
-	var initialState:Class<FlxState> = TitleState; // The FlxState the game starts with.
+	var initialState:Class<FlxState> = #if mobile mobile.InitState #else TitleState #end; // The FlxState the game starts with.
     // Loading screen doesnt do anything except inflate the memory lol
 	var zoom:Float = -1; // If -1, zoom is automatically calculated to fit the window dimensions.
 	var framerate:Int = 60; // How many frames per second the game should run at.
@@ -93,6 +93,11 @@ class Main extends Sprite
 
 	private function setupGame():Void
 	{
+		#if mobile
+		mobile.CrashHandler.init();
+		zoom = 1;
+		#end
+
 		var stageWidth:Int = Lib.current.stage.stageWidth;
 		var stageHeight:Int = Lib.current.stage.stageHeight;
 
@@ -135,12 +140,14 @@ class Main extends Sprite
 			addChild(buildDate);
 		}
 
+		#if !mobile
 		FlxG.mouse.visible = true;
 		sprite = new FlxSprite().loadGraphic(Paths.image('cursor/mouse (1)'));
 
 		FlxG.mouse.load(sprite.pixels);
 
 		addEventListener(Event.ENTER_FRAME, update);
+		#end
 		
 		#if CRASH_HANDLER
 		Lib.current.loaderInfo.uncaughtErrorEvents.addEventListener(UncaughtErrorEvent.UNCAUGHT_ERROR, onCrash);

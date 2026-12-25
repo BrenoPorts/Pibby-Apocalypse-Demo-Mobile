@@ -188,9 +188,8 @@ class GreenReplacementShader extends FlxShader { // green screen and replaces th
 class MAWVHS extends FlxShader {
     @:glFragmentSource('
     #pragma header
-    vec2 uv = openfl_TextureCoordv.xy;
-    vec2 fragCoord = openfl_TextureCoordv*openfl_TextureSize;
-    vec2 iResolution = openfl_TextureSize;
+    #define fragCoord (openfl_TextureCoordv*openfl_TextureSize)
+    #define iResolution openfl_TextureSize
     uniform float iTime;
     #define iChannel0 bitmap
     #define iChannel1 bitmap
@@ -235,7 +234,7 @@ class MAWVHS extends FlxShader {
         float vShift = 0.4*onOff(2.,3.,.9)*(sin(iTime)*sin(iTime*20.) + 
                                              (0.5 + 0.1*sin(iTime*200.)*cos(iTime)));
         look.y = mod(look.y + vShift, 1.);
-        vec3 video = vec3(texture2D(iChannel0,look));
+        vec3 video = texture2D(iChannel0, look).rgb;
         return video;
     }
     
@@ -249,7 +248,6 @@ class MAWVHS extends FlxShader {
     
     void main()
     {
-    vec2 fragCoord = openfl_TextureCoordv * iResolution;
         vec2 uv = fragCoord.xy / iResolution.xy;
         uv = screenDistort(uv);
         vec3 video = getVideo(uv);
@@ -659,7 +657,7 @@ class Pibbified extends FlxShader
 
     uniform float uTime;
     uniform float iMouseX;
-    uniform int NUM_SAMPLES;
+    #define NUM_SAMPLES 3
     uniform float glitchMultiply;
     
     float sat( float t ) {
@@ -752,7 +750,7 @@ class Pibbified extends FlxShader
         
         vec4 sum = vec4(0.0);
         vec3 wsum = vec3(0.0);
-        for( int i=0; i<NUM_SAMPLES; ++i )
+        for (int i = 0; i < NUM_SAMPLES; i++)
         {
             float t = float(i) * RCP_NUM_SAMPLES_F;
             uv.x = sat( uv.x + ofs * t );
@@ -778,7 +776,6 @@ class Pibbified extends FlxShader
         super();
         uTime.value = [];
         glitchMultiply.value = [];
-        NUM_SAMPLES.value = [3];
         iMouseX.value = [500];
     }
 }
@@ -966,16 +963,15 @@ class PincushionShader extends FlxShader
   @:glFragmentSource('    
   #pragma header
 
-  vec2 uv = openfl_TextureCoordv.xy;
-  vec2 fragCoord = openfl_TextureCoordv*openfl_TextureSize;
-  vec2 iResolution = openfl_TextureSize;
+  #define fragCoord (openfl_TextureCoordv*openfl_TextureSize)
+  #define iResolution openfl_TextureSize
   uniform float iTime;
   uniform float Size;
   #define iChannel0 bitmap
   #define texture flixel_texture2D
   #define fragColor gl_FragColor
 
-  #define amount -0.3 // negative : anti fish eye. positive = fisheye
+  const float amount = -0.3; // negative : anti fish eye. positive = fisheye
 
   //Inspired by http://stackoverflow.com/questions/6030814/add-fisheye-effect-to-images-at-runtime-using-opengl-es
   void main()
@@ -1144,18 +1140,17 @@ class OldTVShader extends FlxShader
     @:glFragmentSource('
         #pragma header
         #define id vec2(0.,1.)
-        #define k 1103515245U
         #define PI 3.141592653
-        #define TAU PI * 2.
+        #define TAU (PI * 2.0)
 
         uniform float iTime;
 
         //prng func, from https://stackoverflow.com/a/52207531
-        vec3 hash(uvec3 x) {
-            x = ((x>>8U)^x.yzx)*k;
-            x = ((x>>8U)^x.yzx)*k;
-            x = ((x>>8U)^x.yzx)*k;         
-            return vec3(x)*(1.0/float(0xffffffffU));
+        vec3 hash(vec3 p) {
+            p = floor(mod(p, 4096.0));
+            p = fract(p * vec3(0.1031, 0.1030, 0.0973));
+            p += dot(p, p.yxz + 33.33);
+            return fract((p.xxy + p.yxx) * p.zyx);
         }
 
         void main() {
@@ -1180,11 +1175,11 @@ class OldTVShader extends FlxShader
                 position2 = mod(iTime - repeatTime, timeMod) / time;
             }
             if (!(uv.y - position > realSize || uv.y - position < -realSize)) {
-                uv.x -= hash(uvec3(0., uv.y * uvyMul, iTime * updateRate2)).x * offsetMul;
+                uv.x -= hash(vec3(0., uv.y * uvyMul, iTime * updateRate2)).x * offsetMul;
                 flag = true;
             } else if (position2 != 99.) {
                 if (!(uv.y - position2 > realSize || uv.y - position2 < -realSize)) {
-                    uv.x -= hash(uvec3(0., uv.y * uvyMul, iTime * updateRate2)).x * offsetMul;
+                    uv.x -= hash(vec3(0., uv.y * uvyMul, iTime * updateRate2)).x * offsetMul;
                     flag = true;
                 }
             }
@@ -1192,17 +1187,22 @@ class OldTVShader extends FlxShader
             vec4 col = flixel_texture2D(bitmap, uv);
             
             //blur, from https://www.shadertoy.com/view/Xltfzj
-            float directions = 16.0;
-            float quality = 3.0;
+            #ifdef GL_ES
+            const float directions = 8.0;
+            const float quality = 2.0;
+            #else
+            const float directions = 16.0;
+            const float quality = 3.0;
+            #endif
             float size = 4.0;
 
             vec2 radius = size / openfl_TextureSize;
-            for(float d = 0.0; d < TAU; d += TAU / directions) {
-                for(float i= 1.0 / quality; i <= 1.0; i += 1.0 / quality) {
+            for (float d = 0.0; d < TAU - 0.001; d += TAU / directions) {
+                for (float i = 1.0 / quality; i <= 1.001; i += 1.0 / quality) {
                     col += flixel_texture2D(bitmap, uv + vec2(cos(d), sin(d)) * radius * i);	
                 }
             }
-            col /= quality * directions - 14.0;
+            col *= 1.4412 / (quality * directions + 1.0);
             
             //for the black on the left
             if (uv.x < 0.) {
@@ -1217,7 +1217,7 @@ class OldTVShader extends FlxShader
             float cutoff2 = 0.92;
             float valMul2 = 0.007;
             
-            float val2 = hash(uvec3(uv.y * uvyMul3, 0., iTime * updateRate4)).x;
+            float val2 = hash(vec3(uv.y * uvyMul3, 0., iTime * updateRate4)).x;
             if (val2 > cutoff2) {
                 float adjVal2 = (val2 - cutoff2) * valMul2 * (1. / (1. - cutoff2));
                 if (uv.x < adjVal2) {
@@ -1232,7 +1232,7 @@ class OldTVShader extends FlxShader
             if (!flag2) {
                 float updateRate = 100.0;
                 float mixPercent = 0.05; 
-                col = mix(col, vec4(hash(uvec3(uv * openfl_TextureSize, iTime * updateRate)).rrr, 1.), mixPercent);
+                col = mix(col, vec4(hash(vec3(uv * openfl_TextureSize, iTime * updateRate)).rrr, 1.), mixPercent);
             }
             
             //white sploches
@@ -1244,9 +1244,9 @@ class OldTVShader extends FlxShader
             float falloffMul = 0.7;
             
             if (flag) {
-                float val = hash(uvec3(uv.x * uvxMul, uv.y * uvyMul2, iTime * updateRate3)).x;
+                float val = hash(vec3(uv.x * uvxMul, uv.y * uvyMul2, iTime * updateRate3)).x;
                 if (val > cutoff) {
-                    float offset = hash(uvec3(uv.y * uvyMul2, uv.x * uvxMul, iTime * updateRate3)).x;
+                    float offset = hash(vec3(uv.y * uvyMul2, uv.x * uvxMul, iTime * updateRate3)).x;
                     float adjVal = (val - cutoff) * valMul * (1. / (1. - cutoff));
                     adjVal -= abs((uv.x * uvxMul - (floor(uv.x * uvxMul) + offset)) * falloffMul);
                     adjVal = clamp(adjVal, 0., 1.);

@@ -15,8 +15,8 @@ import openfl.utils.Assets as OpenFlAssets;
 import lime.utils.Assets;
 import flixel.FlxSprite;
 #if sys
-import sys.io.File;
-import sys.FileSystem;
+import #if mobile mobile.io.File #else sys.io.File #end;
+import #if mobile mobile.io.FileSystem #else sys.FileSystem #end;
 #end
 import flixel.graphics.FlxGraphic;
 import openfl.display.BitmapData;
@@ -67,7 +67,7 @@ class Paths
 	public static function clearUnusedMemory() {
         trace("clearing unused memory");
 		// clear non local assets in the tracked assets list
-		for (key in currentTrackedAssets.keys()) {
+		for (key in #if mobile [for (name in currentTrackedAssets.keys()) name] #else currentTrackedAssets.keys() #end) {
 			// if it is not currently contained within the used local assets
 			if (!localTrackedAssets.contains(key)
 				&& !dumpExclusions.contains(key)) {
@@ -77,6 +77,9 @@ class Paths
 				if (obj != null) {
 					openfl.Assets.cache.removeBitmapData(key);
 					FlxG.bitmap._cache.remove(key);
+					#if mobile
+					flixel.graphics.tile.TextureScale.remove(obj);
+					#end
 					obj.destroy();
 					currentTrackedAssets.remove(key);
                     trace("removing " + key);
@@ -104,7 +107,7 @@ class Paths
 	public static function clearStoredMemory(?cleanUnused:Bool = false) {
 		// clear anything not in the tracked assets list
 		@:privateAccess
-		for (key in FlxG.bitmap._cache.keys())
+		for (key in #if mobile [for (name in FlxG.bitmap._cache.keys()) name] #else FlxG.bitmap._cache.keys() #end)
 		{
 			var obj = FlxG.bitmap._cache.get(key);
 			if (obj != null && !currentTrackedAssets.exists(key)) {
@@ -117,7 +120,7 @@ class Paths
 		}
 
 		// clear all sounds that are cached
-		for (key in currentTrackedSounds.keys()) {
+		for (key in #if mobile [for (name in currentTrackedSounds.keys()) name] #else currentTrackedSounds.keys() #end) {
 			if (!localTrackedAssets.contains(key)
 			&& !dumpExclusions.contains(key) && key != null) {
 				//trace('test: ' + dumpExclusions, key);
@@ -140,6 +143,19 @@ class Paths
 
 	public static function getPath(file:String, type:AssetType, ?library:Null<String> = null)
 	{
+		#if mobile
+		if (library != null)
+			return FileSystem.resolve(library == "preload" || library == "default" ? 'assets/$file' : 'assets/$library/$file');
+
+		var asset:Null<String> = null;
+		if (currentLevel != null && currentLevel != 'shared')
+			asset = FileSystem.assetId('assets/$currentLevel/$file');
+		if (asset == null)
+			asset = FileSystem.assetId('assets/$file');
+		if (asset == null)
+			asset = FileSystem.assetId('assets/shared/$file');
+		return asset == null ? 'assets/$file' : asset;
+		#else
 		if (library != null)
 			return getLibraryPath(file, library);
 
@@ -158,6 +174,7 @@ class Paths
 		}
 
 		return getPreloadPath(file);
+		#end
 	}
 
 	static public function getLibraryPath(file:String, library = "preload")
@@ -171,9 +188,9 @@ class Paths
 		return returnPath;
 	}
 
-	inline public static function getPreloadPath(file:String = '')
+	#if !mobile inline #end public static function getPreloadPath(file:String = '')
 	{
-		return 'assets/$file';
+		return #if mobile FileSystem.resolve('assets/$file') #else 'assets/$file' #end;
 	}
 
 	inline static public function file(file:String, type:AssetType = TEXT, ?library:String)
@@ -217,7 +234,7 @@ class Paths
 			return file;
 		}
 		#end
-		return 'assets/videos/$key.$VIDEO_EXT';
+		return #if mobile FileSystem.resolve('assets/videos/$key.$VIDEO_EXT') #else 'assets/videos/$key.$VIDEO_EXT' #end;
 	}
 
 	static public function sound(key:String, ?library:String):Sound
@@ -294,7 +311,7 @@ class Paths
 			return file;
 		}
 		#end
-		return 'assets/fonts/$key';
+		return #if mobile FileSystem.resolve('assets/fonts/$key') #else 'assets/fonts/$key' #end;
 	}
 
 	inline static public function fileExists(key:String, type:AssetType, ?ignoreMods:Bool = false, ?library:String)
@@ -387,6 +404,9 @@ class Paths
 
 	public static function returnGraphic(key:String, ?library:String, throwToGPU:Bool = false, ?prefix:String = 'images')
     {
+		#if mobile
+		return returnMobileGraphic(key, getPath('$prefix/$key.png', IMAGE, library));
+		#else
 		if (!ClientPrefs.useGPUCaching)
 			throwToGPU = false;
 
@@ -448,13 +468,67 @@ class Paths
 			return grafic;
         }
         return null;
+		#end
     }
 
+	#if mobile
+	static function returnMobileGraphic(key:String, path:String):FlxGraphic
+	{
+		var graphic:FlxGraphic = currentTrackedAssets.get(path);
+		if (graphic != null && !graphic.isDestroyed)
+		{
+			localTrackedAssets.push(path);
+			return graphic;
+		}
+
+		if (!OpenFlAssets.exists(path, IMAGE))
+			return null;
+		var bitmap:BitmapData = OpenFlAssets.getBitmapData(path, false);
+		if (bitmap == null)
+			return null;
+
+		if (ClientPrefs.useGPUCaching && bitmap.image != null)
+			uploadBitmap(bitmap);
+
+		graphic = FlxGraphic.fromBitmapData(bitmap, false, key, false);
+		flixel.graphics.tile.TextureScale.applyFromManifest(graphic, path);
+		graphic.persist = true;
+		graphic.destroyOnNoUse = false;
+		localTrackedAssets.push(path);
+		currentTrackedAssets.set(path, graphic);
+		return graphic;
+	}
+
+	@:access(openfl.display.BitmapData)
+	static function uploadBitmap(bitmap:BitmapData):Void
+	{
+		bitmap.lock();
+		if (bitmap.__texture == null)
+		{
+			bitmap.image.premultiplied = true;
+			bitmap.getTexture(FlxG.stage.context3D);
+		}
+		bitmap.getSurface();
+		bitmap.disposeImage();
+		bitmap.image.data = null;
+		bitmap.image = null;
+		bitmap.readable = true;
+	}
+
+	public static function freeMemory():Void
+	{
+		clearStoredMemory();
+		clearUnusedMemory();
+	}
+	#end
+
+	#if MODS_ALLOWED
 	inline static public function modsShaderFragment(key:String, ?library:String)
 		return modFolders('shaders/' + key + '.frag');
 
 	inline static public function modsShaderVertex(key:String, ?library:String)
 		return modFolders('shaders/' + key + '.vert');
+	#end
 
 	inline static public function getContent(asset:String):Null<String>
 	{
@@ -512,7 +586,7 @@ class Paths
 			var folder:String = '';
 			if(path == 'songs') folder = 'songs:';
 
-			currentTrackedSounds.set(gottenPath, OpenFlAssets.getSound(folder + getPath('$path/$key.$SOUND_EXT', SOUND, library)));
+			currentTrackedSounds.set(gottenPath, OpenFlAssets.getSound(#if !mobile folder + #end getPath('$path/$key.$SOUND_EXT', SOUND, library) #if mobile , false #end));
 		}
 		#end
 		localTrackedAssets.push(gottenPath);

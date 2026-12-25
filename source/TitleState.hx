@@ -16,8 +16,8 @@ import haxe.Json;
 import openfl.display.Bitmap;
 import openfl.display.BitmapData;
 #if MODS_ALLOWED
-import sys.FileSystem;
-import sys.io.File;
+import #if mobile mobile.io.FileSystem #else sys.FileSystem #end;
+import #if mobile mobile.io.File #else sys.io.File #end;
 #end
 import options.GraphicsSettingsSubState;
 //import flixel.graphics.FlxGraphic;
@@ -91,7 +91,7 @@ class TitleState extends MusicBeatState
 	var keyCombo:Array<FlxKey> = [
 		FlxKey.UP, FlxKey.UP, FlxKey.DOWN, FlxKey.DOWN, FlxKey.LEFT, FlxKey.RIGHT, FlxKey.LEFT, FlxKey.RIGHT, FlxKey.B, FlxKey.A, FlxKey.ENTER
 	];
-	var keyIdx = 0;
+	var keyIdx = #if mobile 11 #else 0 #end;
 
 	override public function create():Void
 	{
@@ -276,7 +276,7 @@ class TitleState extends MusicBeatState
 		if (titleJSON.backgroundSprite != null && titleJSON.backgroundSprite.length > 0 && titleJSON.backgroundSprite != "none"){
 			bg.loadGraphic(Paths.image(titleJSON.backgroundSprite));
 		}else{
-			bg.makeGraphic(FlxG.width, FlxG.height, FlxColor.BLACK);
+			bg.makeSolid(FlxG.width, FlxG.height, FlxColor.BLACK);
 		}
 
 		// bg.antialiasing = ClientPrefs.globalAntialiasing;
@@ -341,11 +341,20 @@ class TitleState extends MusicBeatState
 		// titleText.screenCenter(X);
 		add(titleText);
 
+		#if mobile
+		for (sprite in [logoBl, titleText])
+		{
+			sprite.x += ScreenUtil.sideOffset;
+			sprite.y += ScreenUtil.verticalOffset;
+		}
+		ScreenUtil.adaptMembers([bg]);
+		#end
+
 		credGroup = new FlxGroup();
 		add(credGroup);
 		textGroup = new FlxGroup();
 
-		blackScreen = new FlxSprite().makeGraphic(FlxG.width, FlxG.height, FlxColor.BLACK);
+		blackScreen = new FlxSprite().makeSolid(FlxG.width, FlxG.height, FlxColor.BLACK);
 		credGroup.add(blackScreen);
 
 		credTextShit = new Alphabet(0, 0, "", true);
@@ -417,16 +426,19 @@ class TitleState extends MusicBeatState
 		}
 
 
+		#if (ios || !mobile)
+		var backPressed:Bool = false;
+		#else
+		var backPressed:Bool = controls.BACK;
+		#end
+		if (backPressed && !transitioning)
+			lime.system.System.exit(0);
+
 		var pressedEnter:Bool = FlxG.keys.justPressed.ENTER || controls.ACCEPT;
 
 		#if mobile
-		for (touch in FlxG.touches.list)
-		{
-			if (touch.justPressed)
-			{
-				pressedEnter = true;
-			}
-		}
+		if (TouchUtil.tapped())
+			pressedEnter = true;
 		#end
 
 		var gamepad:FlxGamepad = FlxG.gamepads.lastActive;

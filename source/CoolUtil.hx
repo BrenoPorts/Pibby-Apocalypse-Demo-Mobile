@@ -7,8 +7,8 @@ import lime.utils.AssetLibrary;
 import lime.utils.AssetManifest;
 import flixel.system.FlxSound;
 #if sys
-import sys.io.File;
-import sys.FileSystem;
+import #if mobile mobile.io.File #else sys.io.File #end;
+import #if mobile mobile.io.FileSystem #else sys.FileSystem #end;
 #else
 import openfl.utils.Assets;
 #end

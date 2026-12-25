@@ -14,9 +14,9 @@ import flixel.util.FlxColor;
 import flixel.tweens.FlxTween;
 import flixel.input.keyboard.FlxKey;
 import flixel.tweens.FlxEase;
-#if MODS_ALLOWED
-import sys.FileSystem;
-import sys.io.File;
+#if sys
+import #if mobile mobile.io.FileSystem #else sys.FileSystem #end;
+import #if mobile mobile.io.File #else sys.io.File #end;
 #end
 import lime.utils.Assets;
 
@@ -75,8 +75,16 @@ class PACreditsState extends MusicBeatState
 
 	var funnyTween:FlxTween;
 
+	#if mobile
+	var twitterButton:FlxSprite;
+	var youtubeButton:FlxSprite;
+	#end
+
 	override function create()
 	{
+		#if mobile
+		Paths.freeMemory();
+		#end
 		FlxG.game.filtersEnabled = true;
 		pibbyFNF = new Shaders.Pibbified();
 
@@ -132,6 +140,7 @@ class PACreditsState extends MusicBeatState
 		creditSpr.y -= 800;
 		creditSpr.alpha = 0.6;
 
+		#if !mobile
 		FlxMouseEvent.add(creditSpr, function(spr:FlxSprite) {
 			spr.scale.x += 0.04;
 			spr.scale.y = spr.scale.x; // so it doesnt fuck up
@@ -140,10 +149,14 @@ class PACreditsState extends MusicBeatState
 		}, function(spr:FlxSprite) {
 			FlxTween.tween(spr, {alpha: 0.6}, 0.25);
 		});
+		#end
 
 		var twitter:FlxSprite = new FlxSprite(0, 0, Paths.image('pacredits/twitter'));
 		add(twitter);
 		twitter.alpha = 0.6;
+		#if mobile
+		twitterButton = twitter;
+		#else
 		FlxMouseEvent.add(twitter, function(spr:FlxSprite) {
 			CoolUtil.browserLoad('https://' + people[curSelected][4]);
 		}, null, function(spr:FlxSprite) {
@@ -151,10 +164,14 @@ class PACreditsState extends MusicBeatState
 		}, function(spr:FlxSprite) {
 			FlxTween.tween(spr, {alpha: 0.6}, 0.25);
 		});
+		#end
 
 		var youtube:FlxSprite = new FlxSprite(0, 0, Paths.image('pacredits/youtube'));
 		add(youtube);
 		youtube.alpha = 0.6;
+		#if mobile
+		youtubeButton = youtube;
+		#else
 		FlxMouseEvent.add(youtube, function(spr:FlxSprite) {
 			CoolUtil.browserLoad('https://' + people[curSelected][3]);
 		}, null, function(spr:FlxSprite) {
@@ -162,6 +179,7 @@ class PACreditsState extends MusicBeatState
 		}, function(spr:FlxSprite) {
 			FlxTween.tween(spr, {alpha: 0.6}, 0.25);
 		});
+		#end
 
 		twitter.scale.x = 0.3;
 		twitter.scale.y = 0.3;
@@ -183,6 +201,10 @@ class PACreditsState extends MusicBeatState
 
 		super.create();
 
+		#if mobile
+		addMenuControls();
+		#end
+
 /*		var thenum:Int;
 		for (i in 0... people.length) {
 			for (i in 1... 2) {
@@ -199,7 +221,7 @@ class PACreditsState extends MusicBeatState
 
 		currentGroup.text = people[curSelected][6];
 
-		creditBar = new FlxBar(30, 10, LEFT_TO_RIGHT, 1210, 10, this, "progress", 0, people.length - 1, true);
+		creditBar = new FlxBar(30, 10, LEFT_TO_RIGHT, #if mobile FlxG.width - 70 #else 1210 #end, 10, this, "progress", 0, people.length - 1, true);
 		creditBar.createFilledBar(0xFF583A7A, 0xFF09080C);
 		add(creditBar);
 
@@ -265,6 +287,21 @@ class PACreditsState extends MusicBeatState
 			changeSelection(1);
 			FlxG.sound.play(Paths.sound('scrollMenu'));
 		}
+
+		#if mobile
+		if (!quitting)
+		{
+			if (TouchUtil.tapped(twitterButton))
+				CoolUtil.browserLoad('https://' + people[curSelected][4]);
+			else if (TouchUtil.tapped(youtubeButton))
+				CoolUtil.browserLoad('https://' + people[curSelected][3]);
+			else if (TouchUtil.tapped(creditSpr))
+			{
+				creditSpr.scale.x += 0.04;
+				creditSpr.scale.y = creditSpr.scale.x;
+			}
+		}
+		#end
 
 		progress = FlxMath.lerp(progress, curSelected, CoolUtil.boundTo(elapsed * 20, 0, 1));
 		creditSpr.scale.x = FlxMath.lerp(creditSpr.scale.x, 0.4, CoolUtil.boundTo(elapsed * 3.8, 0, 1));

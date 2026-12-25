@@ -1,7 +1,7 @@
 package;
 
 #if sys
-import sys.io.File;
+import #if mobile mobile.io.File #else sys.io.File #end;
 #end
 
 import lime.utils.Assets;
