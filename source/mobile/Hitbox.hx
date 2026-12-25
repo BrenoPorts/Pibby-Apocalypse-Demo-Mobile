@@ -72,7 +72,7 @@ class Hitbox extends FlxBasic
 		return FlxG.initialWidth > 0 ? ARROWS_SPACING_FACTOR * FlxG.initialHeight / FlxG.initialWidth : 1;
 
 	public static function getOpponentScale():Float
-		return OPPONENT_MINI_SCALE * getArrowsAmplification();
+		return OPPONENT_MINI_SCALE * Math.min(1, getArrowsAmplification());
 
 	public function setKeyCount(count:Int)
 	{
