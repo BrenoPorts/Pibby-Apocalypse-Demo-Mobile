@@ -5,6 +5,7 @@ package flixel.addons.display;
 #error "FlxRuntimeShader isn't available with nme or flash."
 #end
 #else
+import flixel.FlxG;
 import flixel.graphics.tile.FlxGraphicsShader;
 import flixel.util.FlxStringUtil;
 #if lime
@@ -35,7 +36,7 @@ class FlxRuntimeShader extends FlxGraphicsShader
 
 		if (shaderParameter == null)
 		{
-			trace('[WARN] Shader float parameter "$name" not found.');
+			FlxG.log.warn('[WARN] Shader float parameter "$name" not found.');
 			return;
 		}
 
@@ -48,7 +49,7 @@ class FlxRuntimeShader extends FlxGraphicsShader
 
 		if (shaderParameter == null)
 		{
-			trace('[WARN] Shader float parameter "$name" not found.');
+			FlxG.log.warn('[WARN] Shader float parameter "$name" not found.');
 			return null;
 		}
 
@@ -61,7 +62,7 @@ class FlxRuntimeShader extends FlxGraphicsShader
 
 		if (shaderParameter == null)
 		{
-			trace('[WARN] Shader float[] parameter "$name" not found.');
+			FlxG.log.warn('[WARN] Shader float[] parameter "$name" not found.');
 			return;
 		}
 
@@ -74,7 +75,7 @@ class FlxRuntimeShader extends FlxGraphicsShader
 
 		if (shaderParameter == null)
 		{
-			trace('[WARN] Shader float[] parameter "$name" not found.');
+			FlxG.log.warn('[WARN] Shader float[] parameter "$name" not found.');
 			return null;
 		}
 
@@ -87,7 +88,7 @@ class FlxRuntimeShader extends FlxGraphicsShader
 
 		if (shaderParameter == null)
 		{
-			trace('[WARN] Shader int parameter "$name" not found.');
+			FlxG.log.warn('[WARN] Shader int parameter "$name" not found.');
 			return;
 		}
 
@@ -100,7 +101,7 @@ class FlxRuntimeShader extends FlxGraphicsShader
 
 		if (shaderParameter == null)
 		{
-			trace('[WARN] Shader int parameter "$name" not found.');
+			FlxG.log.warn('[WARN] Shader int parameter "$name" not found.');
 			return null;
 		}
 
@@ -113,7 +114,7 @@ class FlxRuntimeShader extends FlxGraphicsShader
 
 		if (shaderParameter == null)
 		{
-			trace('[WARN] Shader int[] parameter "$name" not found.');
+			FlxG.log.warn('[WARN] Shader int[] parameter "$name" not found.');
 			return;
 		}
 
@@ -126,7 +127,7 @@ class FlxRuntimeShader extends FlxGraphicsShader
 
 		if (shaderParameter == null)
 		{
-			trace('[WARN] Shader int[] parameter "$name" not found.');
+			FlxG.log.warn('[WARN] Shader int[] parameter "$name" not found.');
 			return null;
 		}
 
@@ -139,7 +140,7 @@ class FlxRuntimeShader extends FlxGraphicsShader
 
 		if (shaderParameter == null)
 		{
-			trace('[WARN] Shader bool parameter "$name" not found.');
+			FlxG.log.warn('[WARN] Shader bool parameter "$name" not found.');
 			return;
 		}
 
@@ -152,7 +153,7 @@ class FlxRuntimeShader extends FlxGraphicsShader
 
 		if (shaderParameter == null)
 		{
-			trace('[WARN] Shader bool parameter "$name" not found.');
+			FlxG.log.warn('[WARN] Shader bool parameter "$name" not found.');
 			return null;
 		}
 
@@ -165,7 +166,7 @@ class FlxRuntimeShader extends FlxGraphicsShader
 
 		if (shaderParameter == null)
 		{
-			trace('[WARN] Shader bool[] parameter "$name" not found.');
+			FlxG.log.warn('[WARN] Shader bool[] parameter "$name" not found.');
 			return;
 		}
 
@@ -178,7 +179,7 @@ class FlxRuntimeShader extends FlxGraphicsShader
 
 		if (shaderParameter == null)
 		{
-			trace('[WARN] Shader bool[] parameter "$name" not found.');
+			FlxG.log.warn('[WARN] Shader bool[] parameter "$name" not found.');
 			return null;
 		}
 
@@ -191,7 +192,7 @@ class FlxRuntimeShader extends FlxGraphicsShader
 
 		if (shaderInput == null)
 		{
-			trace('[WARN] Shader sampler2D input "$name" not found.');
+			FlxG.log.warn('[WARN] Shader sampler2D input "$name" not found.');
 			return;
 		}
 
@@ -204,7 +205,7 @@ class FlxRuntimeShader extends FlxGraphicsShader
 
 		if (shaderInput == null)
 		{
-			trace('[WARN] Shader sampler2D input "$name" not found.');
+			FlxG.log.warn('[WARN] Shader sampler2D input "$name" not found.');
 			return null;
 		}
 
