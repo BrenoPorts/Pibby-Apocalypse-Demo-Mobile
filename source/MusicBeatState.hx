@@ -89,6 +89,9 @@ class MusicBeatState extends FlxUIState
 
 		if (oldStep != curStep)
 		{
+			if(curStep > oldStep + 1 && curStep - oldStep <= MAX_CATCH_UP_STEPS)
+				catchUpSteps(oldStep);
+
 			if(curStep > 0)
 				stepHit();
 
@@ -104,6 +107,25 @@ class MusicBeatState extends FlxUIState
 		if(FlxG.save.data != null) FlxG.save.data.fullscreen = FlxG.fullscreen;
 
 		super.update(elapsed);
+	}
+
+	static inline var MAX_CATCH_UP_STEPS:Int = 256;
+
+	private function catchUpSteps(oldStep:Int):Void
+	{
+		var targetStep:Int = curStep;
+		var targetDecStep:Float = curDecStep;
+		for (step in oldStep + 1...targetStep)
+		{
+			if(step <= 0) continue;
+			curStep = step;
+			curDecStep = step;
+			updateBeat();
+			stepHit();
+		}
+		curStep = targetStep;
+		curDecStep = targetDecStep;
+		updateBeat();
 	}
 
 	private function updateSection():Void

@@ -393,6 +393,8 @@ class PlayState extends MusicBeatState
 	static inline var OPPONENT_ARROWS_Y:Float = 45;
 	static inline var TIME_BAR_MARGIN:Float = 18;
 	static inline var LOGO_MARGIN:Float = 20;
+	static inline var MAX_FRAME_TIME:Float = 0.5;
+	static inline var DEFAULT_FRAME_TIME:Float = 0.1;
 	static inline var LOGO_OFFSET_Y:Float = 110;
 	static inline var IDLE_FILTER_LIMIT:Float = 0.002;
 
@@ -562,6 +564,10 @@ class PlayState extends MusicBeatState
 
 		persistentUpdate = true;
 		persistentDraw = true;
+
+		#if mobile
+		FlxG.maxElapsed = MAX_FRAME_TIME;
+		#end
 
 		if (SONG == null)
 			SONG = Song.loadFromJson('tutorial');
@@ -5123,6 +5129,9 @@ class PlayState extends MusicBeatState
 	}
 
 	override function destroy() {
+		#if mobile
+		FlxG.maxElapsed = DEFAULT_FRAME_TIME;
+		#end
 		for (lua in luaArray) {
 			lua.call('onDestroy', []);
 			lua.stop();
@@ -5165,7 +5174,6 @@ class PlayState extends MusicBeatState
 		blackFNF.scrollFactor.set();
 		blackFNF.alpha = 0;
 		blackFNF.cameras = [camOverlay];
-		add(blackFNF);
 
 		super.stepHit();
 		if (Math.abs(FlxG.sound.music.time - (Conductor.songPosition - Conductor.offset)) > (20 * playbackRate)
@@ -5431,7 +5439,9 @@ class PlayState extends MusicBeatState
 							if (ClientPrefs.flashing) {
 								camOther.flash(FlxColor.WHITE, 1.33);
 							}
+							FlxTween.cancelTweensOf(blackie);
 							blackie.alpha = 0;
+							FlxTween.cancelTweensOf(theBlackness);
 							theBlackness.alpha = 1;
 							addBehindBF(blackie);
 							addBehindDad(blackie);
@@ -5452,6 +5462,7 @@ class PlayState extends MusicBeatState
 									timeBarBG.alpha = 0;
 									timeTxt.alpha = 1;
 									timeTxt.screenCenter(X);
+									#if mobile timeTxt.x -= camHUD.baseX; #end
 									scoreTxt.alpha = 0;
                                     finnBarThing.alpha = 0;
                                     iconP1.alpha = 0;
@@ -5615,6 +5626,7 @@ class PlayState extends MusicBeatState
 									}
 							});
 						case 1568:
+							add(blackFNF);
 							FlxTween.tween(blackFNF, {alpha: 1}, 0.4, {
 								ease: FlxEase.quadInOut,
 								onComplete: 
@@ -6415,6 +6427,7 @@ class PlayState extends MusicBeatState
 							if (ClientPrefs.flashing)
 								camOverlay.flash(FlxColor.WHITE, 1);
 						case 1520:
+							add(blackFNF);
 							FlxTween.tween(blackFNF, {alpha: 1}, 1.15, {
 								ease: FlxEase.linear,
 								onComplete:
@@ -7087,6 +7100,7 @@ class PlayState extends MusicBeatState
 							if (ClientPrefs.flashing) {
 								camOverlay.flash(FlxColor.WHITE, 0.5);
 							}
+							add(blackFNF);
 							blackFNF.alpha = 1;
 						case 3791:
 							FlxTween.tween(camHUD, {alpha: 0}, 3, {
