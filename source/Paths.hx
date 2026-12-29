@@ -340,7 +340,7 @@ class Paths
 		return FlxAtlasFrames.fromSparrow((imageLoaded != null ? imageLoaded : image(key, library)),
 			(xmlExists ? File.getContent(modsXml(key, prefix)) : file('$prefix/$key.xml', library)));
 		#else
-		return FlxAtlasFrames.fromSparrow(image(key, library), file('$prefix/$key.xml', library));
+		return FlxAtlasFrames.fromSparrow(returnGraphic(key, library, throwToGPU, prefix), file('$prefix/$key.xml', library));
 		#end
 	}
 
